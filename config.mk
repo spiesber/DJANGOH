@@ -5,6 +5,8 @@ ARFLAGS= -cr
 CC     = gcc
 CXX    = gfortran
 GFF    = gfortran
+CPP    = g++
+CPPFLAGS = -O -Wall -std=c++17
 CXX    = gfortran
 
 PROGRAM=djangoh

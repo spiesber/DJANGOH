@@ -39,6 +39,10 @@ C...Declarations for lepto65
       INTEGER MSTU,MSTJ
 C...Number of events from sophia
       COMMON /SPPASS/ NSOPH,NSPOUT,NFAILP,NSPACC
+C...HepMC3 output
+      CHARACTER DJVERS*8
+      COMMON /HSHEPM/ IHEPMC,IHEPDR,DJVERS
+      COMMON /HSHEPR/ SIGHEP,NHEPWR,NHEPSK
 C
       DIMENSION IFLCNT(-6:6)
       DIMENSION NFAILC(10)
@@ -86,11 +90,17 @@ C...Initialize flavor counters
       DO 13 I=-6,6
         IFLCNT(I)=0
  13   CONTINUE
+C...Open the HepMC3 file (if requested, see code word HEPMC3)
+      CALL DJHEPM(1,0D0,0D0,0D0)
       RETURN
 
  200  CONTINUE
 C-----------------------------------------------------------------------
 C...User's action with generated event
+
+C...Write the event in HepMC3 format; before LUEDIT, which removes the
+C   inactive lines from the event record
+      CALL DJHEPM(2,X,Y,Q2)
 
 C...Get hadronic kinematic variables (DIS)
       Q2HAD=-TS
@@ -250,6 +260,9 @@ c     & PHEP(1,3),PHEP(2,3),PHEP(3,3),PHEP(4,3),PHEP(5,3)
 C-----------------------------------------------------------------------
 C...Final call, overall output, program performance
  
+      CALL DJHEPM(3,0D0,0D0,0D0)
+      IF (IHEPMC.NE.0) WRITE(LUNOUT,3007) NHEPWR,NHEPSK,SIGHEP
+
       IF (IHSONL.EQ.0) THEN
         WRITE(LUNOUT,3001) NTOT,NREJCW,NPASS,NFAILQ,NFAILL,NSOPH,NFAILP
         IF (NTOT.NE.NPASS) WRITE(LUNOUT,3003) PARL(24)
@@ -309,6 +322,10 @@ C
      F        ,'     E >  1.0: NMIS(10) = ',I8,/
      F        ,'     E >  2.0: NMIS(11) = ',I8,/
      F        ,'     E > 10.0: NMIS(12) = ',I8,/)
+3007  FORMAT(/,' HepMC3 output: ',/
+     F      ,1X,I12,' Events written',/
+     F      ,1X,I12,' Events without hadronic final state, not written'
+     F      ,/,' Cross section of the written events = ',E12.5,' nb',/)
  
       END
 C 

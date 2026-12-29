@@ -232,6 +232,8 @@ C-------------------------
       SAVE /LHAPDFC/
       CHARACTER OUTFILENAM*80
       COMMON /HSOUTF/ OUTFILENAM,ICH
+      CHARACTER DJVERS*8
+      COMMON /HSHEPM/ IHEPMC,IHEPDR,DJVERS
       COMMON /LEPTOU/ CUTDJ(14),LST(40),PARL(30),XDJ,YDJ,W2DJ,Q2DJ,UDJ
       REAL            CUTDJ,            PARL,    XDJ,YDJ,W2DJ,Q2DJ,UDJ
       CHARACTER TITLE*80
@@ -253,7 +255,7 @@ C---AND SET STARTING VALUES FOR VARIOUS COUNTERS
      3'STRUCTFUNC','NFLAVORS  ','SAM-OPT-NC','SAM-OPT-CC','RNDM-SEEDS',
      4'GSW-MASS  ','THMIN-QRAD','FLONG     ','ALFAS     ','          ',
      5'EP-DIPOLE ','NUCLEUS   ','NUCL-MOD  ','LHAPATH   ','OUTFILENAM',
-     6'THETA-CUT ','PT-CUT    ','POLPDF    ','          ','          ',
+     6'THETA-CUT ','PT-CUT    ','POLPDF    ','HEPMC3    ','          ',
      7'WEIGHTS   ','ASYM-ONLY ','          ','          ','          ',
      8'INT-ONLY  ','TEST-OPT  ','IOUNITS   ','START     ','STOP      '/
       DATA TITLE/' '/
@@ -956,6 +958,22 @@ C***********************************************************************
       WRITE(LUNOUT,'(5X,A,I8)') ' IDPVR =  ', IDPVR
       GO TO 1
  2900 CONTINUE
+C
+C***********************************************************************
+C               CONTROL CARD: CODEWD = HEPMC3
+C
+C    WRITE EVENTS IN HEPMC3 FORMAT (ONLY IF BUILT WITH HEPMC3)
+C
+C     IHEPMC = 0 :  NO OUTPUT (D)
+C            = 1 :  TEXT, FILE NAME OUTFILENAM + .hepmc3
+C            = 2 :  ROOT TREE, OUTFILENAM + .hepmc3.tree.root
+C     IHEPDR = 0 :  LEPTON BEAM ALONG +Z, AS IN DJANGOH (D)
+C            = 1 :  NUCLEON BEAM ALONG +Z
+C
+C***********************************************************************
+      READ(LUNIN,*) IHEPMC,IHEPDR
+      WRITE(LUNOUT,'(5X,A,I5)') ' IHEPMC =  ', IHEPMC
+      WRITE(LUNOUT,'(5X,A,I5)') ' IHEPDR =  ', IHEPDR
       GO TO 1
  3000 CONTINUE
       GO TO 1
@@ -2026,6 +2044,10 @@ C-----------------------------
 cs..Sophia
       double precision WSOPHIA
       COMMON /SOPHCT/ WSOPHIA
+C...HepMC3 output
+      CHARACTER DJVERS*8
+      COMMON /HSHEPM/ IHEPMC,IHEPDR,DJVERS
+      DATA IHEPMC,IHEPDR,DJVERS /0, 0, '4.6.22  '/
 C
 C--- STANDARD KINEMATICS
       DATA EELE, EPRO  / 27.5D0, 920D0 /

@@ -8,12 +8,24 @@
 
 -include config.mk
 
-OBJS = $(addsuffix .o, $(basename $(SRCS)))
+OBJS = $(addsuffix .o, $(basename $(SRCS))) $(HEPMC3_OBJ)
 
 SRCS = djangoh_h.f djangoh_l.f djangoh_u.f djangoh_p.f djangoh_t.f \
 	sophia-dj.f pythia-6.4.24-dj.f jetset7409.f
 
+# HepMC3 output (code word HEPMC3 of the input file) is optional:
+#   make HEPMC3=<installation directory of HepMC3>
+ifneq ($(HEPMC3),)
+HEPMC3_OBJ = djangoh_hepmc3.o
+LIBS += $(shell $(HEPMC3)/bin/HepMC3-config --ldflags) -lstdc++
+else
+HEPMC3_OBJ = djangoh_hepmc3_dummy.o
+endif
+
 all: gmc_random.o cernlibs.o djangoh
+
+djangoh_hepmc3.o: djangoh_hepmc3.cxx
+	$(CPP) $(CPPFLAGS) $(shell $(HEPMC3)/bin/HepMC3-config --cxxflags) -o $@ -c $<
 
 %.o: %.f
 	$(CXX) $(CFFLAGS) -o $@ -c $<
